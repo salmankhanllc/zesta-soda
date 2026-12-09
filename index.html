@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZESTA — Sparkling Citrus Soda</title>
+<meta name="description" content="ZESTA is a sparkling citrus soda concept. Three flavours, real fruit, serious fizz.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --ink:#14210f;
+    --paper:#fffdf4;
+  }
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    overflow-x:hidden;
+    transition:background .6s ease;
+  }
+  /* ---------- flavour themes ---------- */
+  body[data-flavour="yuzu"]{
+    --brand:#f2b705; --brand2:#ffd83d; --brand-light:#ffe066; --brand-dark:#b97e04;
+    --accent:#7fb800; --accent-soft:#f7e8a0; --bgwash:#fff6d8; --chip:#fff3bf;
+  }
+  body[data-flavour="lemonmint"]{
+    --brand:#1db954; --brand2:#5fd68b; --brand-light:#a7e8bd; --brand-dark:#0d7a38;
+    --accent:#f2b705; --accent-soft:#d3f4e0; --bgwash:#e6f9ee; --chip:#d8f5e3;
+  }
+  body[data-flavour="grapefruit"]{
+    --brand:#ff5964; --brand2:#ff8c69; --brand-light:#ffb3ab; --brand-dark:#c92a37;
+    --accent:#ff9f1c; --accent-soft:#ffe0d6; --bgwash:#ffece8; --chip:#ffddd6;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw;
+    background:color-mix(in srgb, var(--bgwash) 88%, transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid var(--ink);
+    transition:background .6s ease;
+  }
+  .logo{ font-weight:900; font-size:30px; letter-spacing:2px; }
+  .logo span{ color:var(--brand-dark); transition:color .6s ease; }
+  nav .links{ display:flex; gap:26px; font-weight:700; font-size:14px; letter-spacing:1px; }
+  nav .links a{ color:var(--ink); text-decoration:none; }
+  nav .links a:hover{ color:var(--brand-dark); }
+  .nav-cta{
+    background:var(--ink); color:#fff; border:none; cursor:pointer;
+    font-weight:800; letter-spacing:1px; font-size:13px;
+    padding:11px 20px; border-radius:999px;
+  }
+  @media(max-width:640px){ nav .links{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:
+      radial-gradient(900px 500px at 85% -10%, var(--accent-soft), transparent 60%),
+      linear-gradient(180deg, var(--bgwash), var(--paper));
+    transition:background .6s ease;
+    padding:56px 5vw 30px;
+    text-align:center;
+    position:relative;
+  }
+  .eyebrow{
+    display:inline-block; font-size:12px; font-weight:800; letter-spacing:3px;
+    background:var(--chip); border:2px solid var(--ink); border-radius:999px;
+    padding:7px 16px; margin-bottom:22px; transition:background .6s ease;
+  }
+  h1{
+    font-size:clamp(44px,8.5vw,104px); line-height:.95; font-weight:900;
+    letter-spacing:-1px; text-transform:uppercase;
+  }
+  h1 .pop{ color:var(--brand-dark); transition:color .6s ease; }
+  .tagline{
+    margin:20px auto 6px; max-width:640px;
+    font-size:clamp(17px,2.4vw,22px); font-weight:600; line-height:1.45;
+  }
+  #flavour-line{ font-size:16px; opacity:.75; max-width:560px; margin:8px auto 0; line-height:1.5; }
+
+  /* ---------- stage / can ---------- */
+  .stage{
+    position:relative; height:560px; margin-top:10px;
+    display:flex; align-items:center; justify-content:center;
+    perspective:1300px; touch-action:pan-y; cursor:grab; user-select:none;
+  }
+  .stage:active{ cursor:grabbing; }
+  .halo{
+    position:absolute; width:480px; height:480px; border-radius:50%;
+    background:radial-gradient(circle, var(--brand2) 0%, transparent 65%);
+    opacity:.5; transition:background .6s ease;
+  }
+  .can-float{ animation:bob 5s ease-in-out infinite; transform-style:preserve-3d; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-14px);} }
+  .can-wrap{
+    --r:112px;
+    position:relative; width:calc(var(--r)*2); height:400px;
+    transform-style:preserve-3d;
+  }
+  .panel{
+    position:absolute; top:16px; bottom:16px; left:50%;
+    width:37px; margin-left:-18.5px;
+    background:linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 34%, var(--brand-dark) 100%);
+    transition:background .6s ease;
+    backface-visibility:hidden;
+  }
+  .panel::after{
+    content:""; position:absolute; inset:0;
+    background-image:radial-gradient(circle at 50% 18%, rgba(255,255,255,.5) 0 3px, transparent 4px),
+                     radial-gradient(circle at 30% 62%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+                     radial-gradient(circle at 65% 84%, rgba(255,255,255,.4) 0 2.5px, transparent 3.5px);
+  }
+  .panel.label{
+    background:linear-gradient(180deg,#fffdf4,#fdf3d8);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .panel.label::after{ background-image:none; }
+  .panel.label b{
+    font-size:37px; font-weight:900; color:var(--brand-dark);
+    transition:color .6s ease; line-height:1;
+  }
+  .panel.label small{
+    position:absolute; bottom:26px; left:50%; transform:translateX(-50%) rotate(-90deg);
+    font-size:8px; letter-spacing:2px; font-weight:800; color:var(--ink); white-space:nowrap;
+  }
+  .disc{
+    position:absolute; width:224px; height:224px; left:50%;
+    margin-left:-112px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #ffffff, #cfd4d8 55%, #9aa1a6 100%);
+    border:2px solid #8b9297;
+  }
+  .disc.top{ top:16px; margin-top:-112px; transform:rotateX(90deg); }
+  .disc.bottom{ bottom:16px; margin-bottom:-112px; transform:rotateX(90deg); background:radial-gradient(circle,#a7adb2,#7d8388); }
+  .disc .tab{
+    position:absolute; left:50%; top:50%; width:44px; height:58px;
+    transform:translate(-50%,-50%);
+    border:3px solid #8b9297; border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, #f4f6f7, #b9bfc4);
+  }
+  .can-shade{
+    position:absolute; left:50%; top:50%; width:228px; height:404px;
+    transform:translate(-50%,-50%);
+    border-radius:20px; pointer-events:none; z-index:5;
+    background:linear-gradient(90deg,
+      rgba(0,0,0,.40) 0%, rgba(0,0,0,.06) 20%,
+      rgba(255,255,255,.55) 42%, rgba(255,255,255,.05) 62%,
+      rgba(0,0,0,.45) 100%);
+    box-shadow:inset 0 14px 18px rgba(0,0,0,.28), inset 0 -16px 20px rgba(0,0,0,.30);
+  }
+  .can-shadow{
+    position:absolute; left:50%; bottom:34px; width:280px; height:36px;
+    transform:translateX(-50%);
+    background:radial-gradient(ellipse, rgba(0,0,0,.35), transparent 70%);
+  }
+  /* floating fruit + bubbles */
+  .slice{
+    position:absolute; border-radius:50%; z-index:2; pointer-events:none;
+    background:
+      radial-gradient(circle, #fff8e1 0 18%, transparent 19%),
+      conic-gradient(from 10deg,
+        var(--brand2) 0 38deg, #fff8e1 38deg 45deg,
+        var(--brand2) 45deg 83deg, #fff8e1 83deg 90deg,
+        var(--brand2) 90deg 128deg, #fff8e1 128deg 135deg,
+        var(--brand2) 135deg 173deg, #fff8e1 173deg 180deg,
+        var(--brand2) 180deg 218deg, #fff8e1 218deg 225deg,
+        var(--brand2) 225deg 263deg, #fff8e1 263deg 270deg,
+        var(--brand2) 270deg 308deg, #fff8e1 308deg 315deg,
+        var(--brand2) 315deg 353deg, #fff8e1 353deg 360deg);
+    border:6px solid var(--brand-light);
+    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    transition:background .6s ease, border-color .6s ease;
+    animation:bob 6s ease-in-out infinite;
+  }
+  .slice.s1{ width:110px; height:110px; left:9%; top:70px; }
+  .slice.s2{ width:76px; height:76px; right:11%; top:120px; animation-delay:-2s; }
+  .slice.s3{ width:58px; height:58px; right:19%; bottom:70px; animation-delay:-4s; }
+  @media(max-width:760px){ .slice.s1{ left:2%; } .slice.s2{ right:3%; } .slice.s3{ display:none; } }
+  .bubble{
+    position:absolute; bottom:0; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), rgba(255,255,255,.25));
+    border:1px solid rgba(255,255,255,.7);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{ from{ transform:translateY(0); opacity:0;} 12%{ opacity:.9;} to{ transform:translateY(-520px); opacity:0;} }
+
+  .stage-controls{
+    position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:14px; z-index:6;
+  }
+  .arrow-btn{
+    width:48px; height:48px; border-radius:50%; cursor:pointer;
+    border:2px solid var(--ink); background:#fff; font-size:20px; font-weight:900;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 0 var(--ink); transition:transform .1s ease;
+  }
+  .arrow-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  .drag-hint{ font-size:12px; font-weight:800; letter-spacing:2px; opacity:.6; }
+
+  /* ---------- flavour switcher ---------- */
+  .switcher{ padding:26px 5vw 8px; text-align:center; }
+  .switcher h2{ font-size:13px; letter-spacing:3px; font-weight:900; margin-bottom:18px; }
+  .flavour-btns{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .flavour-btn{
+    cursor:pointer; border:2px solid var(--ink); background:#fff;
+    border-radius:999px; padding:13px 26px;
+    font-size:16px; font-weight:900; letter-spacing:.5px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 4px 0 var(--ink); transition:all .2s ease;
+  }
+  .flavour-btn .dot{ width:16px; height:16px; border-radius:50%; border:2px solid var(--ink); }
+  .flavour-btn[data-f="yuzu"] .dot{ background:#f2b705; }
+  .flavour-btn[data-f="lemonmint"] .dot{ background:#1db954; }
+  .flavour-btn[data-f="grapefruit"] .dot{ background:#ff5964; }
+  .flavour-btn.active{ background:var(--ink); color:#fff; transform:translateY(2px); box-shadow:0 2px 0 var(--ink); }
+
+  /* ---------- notes ---------- */
+  .notes{ padding:56px 5vw; max-width:1100px; margin:0 auto; }
+  .notes h2, .buy h2{
+    font-size:clamp(30px,4.5vw,46px); font-weight:900; text-transform:uppercase; text-align:center;
+  }
+  .notes .sub{ text-align:center; opacity:.7; margin-top:8px; font-weight:600; }
+  .note-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
+  @media(max-width:800px){ .note-grid{ grid-template-columns:1fr; } }
+  .note-card{
+    border:2px solid var(--ink); border-radius:20px; padding:26px 22px; background:#fff;
+    box-shadow:6px 6px 0 var(--brand); transition:box-shadow .6s ease;
+  }
+  .note-card .num{ font-size:12px; font-weight:900; letter-spacing:2px; color:var(--brand-dark); transition:color .6s ease; }
+  .note-card h3{ font-size:22px; font-weight:900; margin:8px 0; }
+  .note-card p{ line-height:1.55; opacity:.8; font-size:15px; }
+  .facts{
+    margin-top:26px; border:2px dashed var(--ink); border-radius:16px; padding:18px 22px;
+    display:flex; flex-wrap:wrap; gap:10px 34px; justify-content:center;
+    font-weight:700; font-size:14px; background:var(--chip); transition:background .6s ease;
+  }
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    background:var(--ink); color:#fff; overflow:hidden; white-space:nowrap;
+    padding:13px 0; font-weight:900; letter-spacing:3px; font-size:14px;
+  }
+  .marquee-inner{ display:inline-block; animation:scroll 22s linear infinite; }
+  @keyframes scroll{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ---------- buy ---------- */
+  .buy{ padding:56px 5vw 70px; max-width:1100px; margin:0 auto; }
+  .price-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
+  @media(max-width:800px){ .price-grid{ grid-template-columns:1fr; } }
+  .price-card{
+    border:2px solid var(--ink); border-radius:20px; padding:28px 24px; background:#fff; text-align:center;
+  }
+  .price-card.featured{ background:var(--bgwash); box-shadow:8px 8px 0 var(--ink); transition:background .6s ease; }
+  .price-card h3{ font-size:15px; letter-spacing:2px; font-weight:900; }
+  .price-card .amount{ font-size:44px; font-weight:900; margin:12px 0 4px; }
+  .price-card .per{ opacity:.65; font-weight:600; font-size:14px; }
+  .price-card p{ margin-top:12px; font-size:14px; line-height:1.5; opacity:.8; }
+  .buy-note{ text-align:center; margin-top:22px; font-size:13px; opacity:.6; font-weight:600; }
+
+  footer{
+    background:var(--ink); color:#fff; text-align:center; padding:34px 5vw;
+    font-weight:600; line-height:1.7;
+  }
+  footer a{ color:var(--brand2); font-weight:800; }
+</style>
+</head>
+<body data-flavour="yuzu">
+
+<nav>
+  <div class="logo">ZESTA<span>.</span></div>
+  <div class="links">
+    <a href="#flavours">FLAVOURS</a>
+    <a href="#notes">TASTING NOTES</a>
+    <a href="#buy">BUY</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">GET ZESTA</button>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">SPARKLING CITRUS SODA · 330ML</div>
+  <h1>Fizz, turned<br><span class="pop">all the way up.</span></h1>
+  <p class="tagline">Real citrus, loud bubbles, and a finish so bright it resets your whole day. This is soda that pops back.</p>
+  <p id="flavour-line">Yuzu Spark — rare Japanese yuzu squeezed into a lightning-bright fizz.</p>
+
+  <div class="stage" id="stage" aria-label="Rotating ZESTA can. Drag to spin.">
+    <div class="halo"></div>
+    <div class="slice s1"></div>
+    <div class="slice s2"></div>
+    <div class="slice s3"></div>
+    <div class="can-shadow"></div>
+    <div class="can-float">
+      <div class="can-wrap" id="canWrap"></div>
+    </div>
+    <div class="can-shade"></div>
+    <div class="stage-controls">
+      <button class="arrow-btn" id="spinLeft" aria-label="Rotate can left">&#8592;</button>
+      <span class="drag-hint">DRAG TO SPIN</span>
+      <button class="arrow-btn" id="spinRight" aria-label="Rotate can right">&#8594;</button>
+    </div>
+  </div>
+</header>
+
+<section class="switcher" id="flavours">
+  <h2>PICK YOUR FLAVOUR</h2>
+  <div class="flavour-btns" role="tablist" aria-label="Flavour switcher">
+    <button class="flavour-btn active" data-f="yuzu" role="tab" aria-selected="true"><span class="dot"></span>Yuzu Spark</button>
+    <button class="flavour-btn" data-f="lemonmint" role="tab" aria-selected="false"><span class="dot"></span>Lemon Mint</button>
+    <button class="flavour-btn" data-f="grapefruit" role="tab" aria-selected="false"><span class="dot"></span>Grapefruit Rush</button>
+  </div>
+</section>
+
+<section class="notes" id="notes">
+  <h2 id="notes-title">Tasting notes — Yuzu Spark</h2>
+  <p class="sub">What is actually going on in the can.</p>
+  <div class="note-grid">
+    <div class="note-card"><div class="num">NOTE 01</div><h3 id="n1t">Yuzu Zest</h3><p id="n1p">Sharp, floral citrus that lands like sunshine with an edge — brighter than lemon, wilder than orange.</p></div>
+    <div class="note-card"><div class="num">NOTE 02</div><h3 id="n2t">Sea Salt Snap</h3><p id="n2p">A pinch of sea salt that makes the fruit taste louder and keeps every sip clean, never sticky.</p></div>
+    <div class="note-card"><div class="num">NOTE 03</div><h3 id="n3t">White Peach Finish</h3><p id="n3p">A soft, round sweetness at the end that smooths the sparkle into something you want again.</p></div>
+  </div>
+  <div class="facts">
+    <span>Carbonated water</span><span>Real fruit juice</span><span>Cane sugar</span>
+    <span>Natural flavours</span><span id="fact-kcal">96 kcal per can</span><span>No caffeine</span>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-inner" id="marqueeInner"></div>
+</div>
+
+<section class="buy" id="buy">
+  <h2>Stock the fridge</h2>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>SINGLE CAN</h3>
+      <div class="amount">Rs 160</div>
+      <div class="per">330ml · one flavour</div>
+      <p>Try one first. Pick your flavour at checkout and taste what the noise is about.</p>
+    </div>
+    <div class="price-card featured">
+      <h3>SIX-PACK</h3>
+      <div class="amount">Rs 899</div>
+      <div class="per">6 × 330ml · mix and match</div>
+      <p>Two of each flavour, or all-in on your favourite. The fridge-friendly option.</p>
+    </div>
+    <div class="price-card">
+      <h3>PARTY CASE</h3>
+      <div class="amount">Rs 3,199</div>
+      <div class="per">24 × 330ml · all flavours</div>
+      <p>A full case for gatherings, road trips and fridges that never stay full for long.</p>
+    </div>
+  </div>
+  <p class="buy-note">Concept store listing — prices shown are the brand's own list prices for this concept range.</p>
+</section>
+
+<footer>
+  <div>Built by Salman Khan · Peshawar, Pakistan</div>
+  <div><a href="https://salmankhanllc.github.io/salman-khan-portfolio/">See more of my work</a></div>
+  <div style="opacity:.55; font-size:13px; margin-top:6px;">ZESTA is a concept brand created for demonstration.</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- build the 3D can ---------- */
+  var wrap = document.getElementById('canWrap');
+  var PANELS = 24, STEP = 360 / PANELS, RADIUS = 112;
+  var letters = ['Z','E','S','T','A'];
+  for (var i = 0; i < PANELS; i++) {
+    var p = document.createElement('div');
+    var isLabel = i < 5; /* label band: panels 0-4 carry Z E S T A */
+    p.className = 'panel' + (isLabel ? ' label' : '');
+    if (isLabel) {
+      var b = document.createElement('b');
+      b.textContent = letters[i];
+      p.appendChild(b);
+      if (i === 2) {
+        var s = document.createElement('small');
+        s.textContent = 'SPARKLING CITRUS';
+        p.appendChild(s);
+      }
+    }
+    p.style.transform = 'rotateY(' + (i * STEP) + 'deg) translateZ(' + RADIUS + 'px)';
+    wrap.appendChild(p);
+  }
+  var top = document.createElement('div');
+  top.className = 'disc top';
+  top.innerHTML = '<div class="tab"></div>';
+  wrap.appendChild(top);
+  var bottom = document.createElement('div');
+  bottom.className = 'disc bottom';
+  wrap.appendChild(bottom);
+
+  /* ---------- bubbles ---------- */
+  var stage = document.getElementById('stage');
+  for (var j = 0; j < 16; j++) {
+    var bub = document.createElement('div');
+    bub.className = 'bubble';
+    var size = 6 + Math.random() * 14;
+    bub.style.width = size + 'px';
+    bub.style.height = size + 'px';
+    bub.style.left = (8 + Math.random() * 84) + '%';
+    bub.style.animationDuration = (4 + Math.random() * 5) + 's';
+    bub.style.animationDelay = (-Math.random() * 6) + 's';
+    stage.appendChild(bub);
+  }
+
+  /* ---------- marquee ---------- */
+  var phrase = 'REAL FRUIT ✦ SERIOUS FIZZ ✦ NO CAFFEINE ✦ 330ML OF BRIGHT ✦ ';
+  document.getElementById('marqueeInner').textContent = phrase.repeat(4);
+
+  /* ---------- rotation engine ---------- */
+  var angle = 0;              /* current Y rotation, degrees */
+  var target = null;          /* eased target after arrow clicks */
+  var autoSpeed = 0.35;       /* slow continuous spin, deg per frame */
+  var resumeAt = 0;           /* timestamp when auto-spin resumes */
+
+  function frame(now) {
+    if (target !== null) {
+      var diff = target - angle;
+      angle += diff * 0.12;
+      if (Math.abs(diff) < 0.05) { angle = target; target = null; resumeAt = now + 1600; }
+    } else if (now > resumeAt) {
+      angle += autoSpeed;
+    }
+    wrap.style.transform = 'rotateY(' + angle + 'deg)';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.getElementById('spinLeft').addEventListener('click', function(){
+    target = (target === null ? angle : target) - 60;
+  });
+  document.getElementById('spinRight').addEventListener('click', function(){
+    target = (target === null ? angle : target) + 60;
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft')  target = (target === null ? angle : target) - 60;
+    if (e.key === 'ArrowRight') target = (target === null ? angle : target) + 60;
+  });
+
+  /* drag / swipe */
+  var dragging = false, lastX = 0;
+  stage.addEventListener('pointerdown', function(e){
+    dragging = true; lastX = e.clientX; target = null;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    angle += (e.clientX - lastX) * 0.55;
+    lastX = e.clientX;
+  });
+  function endDrag(){ if (dragging){ dragging = false; resumeAt = performance.now() + 1600; } }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  /* ---------- flavour switcher ---------- */
+  var FLAVOURS = {
+    yuzu: {
+      line: 'Yuzu Spark — rare Japanese yuzu squeezed into a lightning-bright fizz.',
+      notesTitle: 'Tasting notes — Yuzu Spark',
+      notes: [
+        ['Yuzu Zest', 'Sharp, floral citrus that lands like sunshine with an edge — brighter than lemon, wilder than orange.'],
+        ['Sea Salt Snap', 'A pinch of sea salt that makes the fruit taste louder and keeps every sip clean, never sticky.'],
+        ['White Peach Finish', 'A soft, round sweetness at the end that smooths the sparkle into something you want again.']
+      ],
+      kcal: '96 kcal per can'
+    },
+    lemonmint: {
+      line: 'Lemon Mint — cool lemon and garden mint over a crisp, icy sparkle.',
+      notesTitle: 'Tasting notes — Lemon Mint',
+      notes: [
+        ['Sicilian Lemon', 'Clean, zesty lemon up front — the kind of sour that wakes your tongue up instead of making it wince.'],
+        ['Garden Mint', 'Fresh mint leaves crushed into the mix for a cool green lift that runs through every bubble.'],
+        ['Cucumber Chill', 'A whisper of cucumber at the finish keeps it light, cold and endlessly drinkable.']
+      ],
+      kcal: '88 kcal per can'
+    },
+    grapefruit: {
+      line: 'Grapefruit Rush — pink grapefruit with a warm ginger kick at the finish.',
+      notesTitle: 'Tasting notes — Grapefruit Rush',
+      notes: [
+        ['Pink Grapefruit', 'Bold, bittersweet grapefruit that hits first and refuses to be background flavour.'],
+        ['Blood Orange', 'A deeper, jammy citrus underneath that rounds the bitterness into something rich.'],
+        ['Ginger Kick', 'Fresh ginger heat that shows up late and leaves a warm tingle long after the fizz fades.']
+      ],
+      kcal: '102 kcal per can'
+    }
+  };
+
+  var btns = document.querySelectorAll('.flavour-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-f');
+      var data = FLAVOURS[key];
+      if (!data) return;
+      document.body.setAttribute('data-flavour', key);
+      btns.forEach(function(b){
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      document.getElementById('flavour-line').textContent = data.line;
+      document.getElementById('notes-title').textContent = data.notesTitle;
+      for (var k = 0; k < 3; k++) {
+        document.getElementById('n' + (k+1) + 't').textContent = data.notes[k][0];
+        document.getElementById('n' + (k+1) + 'p').textContent = data.notes[k][1];
+      }
+      document.getElementById('fact-kcal').textContent = data.kcal;
+      /* give the can a celebratory half-spin on every switch */
+      target = (target === null ? angle : target) + 180;
+    });
+  });
+})();
+</script>
+</body>
+</html>
